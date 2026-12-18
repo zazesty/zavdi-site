@@ -1,0 +1,172 @@
+---
+import Base from "../layouts/Base.astro";
+import { site, softwareProjects, machiningItems } from "../data/site";
+
+const year = new Date().getFullYear();
+---
+
+<Base>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="wordmark" href="/">{site.domain}</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#software">Software</a>
+        <a href="#machining">Machining</a>
+        <a href={site.links.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+        {
+          site.links.linkedin && (
+            <a href={site.links.linkedin} target="_blank" rel="noopener noreferrer">
+              LinkedIn
+            </a>
+          )
+        }
+        {site.links.email && <a href={`mailto:${site.links.email}`}>Email</a>}
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          {site.name} · Software &amp; Machining
+        </div>
+        <h1>{site.headline}</h1>
+        <p class="hero-intro">{site.intro}</p>
+        <div class="hero-actions">
+          <a
+            class="btn btn-primary"
+            href={site.links.github}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub Profile ↗
+          </a>
+          <a class="btn btn-secondary" href="#software">View Projects</a>
+          {
+            site.links.linkedin && (
+              <a
+                class="btn btn-secondary"
+                href={site.links.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                LinkedIn ↗
+              </a>
+            )
+          }
+        </div>
+      </div>
+    </section>
+
+    <section id="software" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">Selected Repositories</span>
+          <h2>Software &amp; Infrastructure</h2>
+          <p>Public-facing engineering work across multi-model tooling and reproducible Linux ops.</p>
+        </div>
+
+        <div class="project-grid">
+          {
+            softwareProjects.map((project) => (
+              <article class="project-card">
+                <div class="project-card-top">
+                  <h3 class="project-name">{project.name}</h3>
+                  <p class="project-subtitle">{project.subtitle}</p>
+                </div>
+                <p class="project-summary">{project.summary}</p>
+                <ul class="project-highlights">
+                  {project.highlights.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+                <div class="tag-list">
+                  {project.tags.map((tag) => (
+                    <span class="tag">{tag}</span>
+                  ))}
+                </div>
+                <a
+                  class="project-link"
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View on GitHub ↗
+                </a>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section id="machining" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">Shop &amp; CNC</span>
+          <h2>Machining &amp; Builds</h2>
+          <p>Physical parts, setups, and inspection notes. Photos drop right into the gallery.</p>
+        </div>
+
+        <div class="machining-grid">
+          {
+            machiningItems.map((item) => (
+              <article class="machining-card">
+                <div class="media-frame">
+                  {item.image ? (
+                    <img src={item.image} alt={item.alt} loading="lazy" />
+                  ) : (
+                    <div class="media-placeholder" aria-label={item.alt}>
+                      <svg
+                        width="28"
+                        height="28"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="12" r="8" />
+                        <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
+                        <circle cx="12" cy="12" r="2" />
+                      </svg>
+                      <span>PHOTO SLOT</span>
+                    </div>
+                  )}
+                </div>
+                <div class="machining-body">
+                  <h3>{item.title}</h3>
+                  <p>{item.caption}</p>
+                  <div class="tag-list">
+                    {item.tags.map((tag) => (
+                      <span class="tag">{tag}</span>
+                    ))}
+                  </div>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© {year} {site.name} · {site.domain}</span>
+      <div class="footer-links">
+        <a href={site.links.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+        {
+          site.links.linkedin && (
+            <a href={site.links.linkedin} target="_blank" rel="noopener noreferrer">
+              LinkedIn
+            </a>
+          )
+        }
+        {site.links.email && <a href={`mailto:${site.links.email}`}>Email</a>}
+      </div>
+    </div>
+  </footer>
+</Base>
