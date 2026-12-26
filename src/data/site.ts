@@ -128,27 +128,30 @@ export const secondaryProjects: SecondaryProject[] = [
 
 export const machiningItems: MachiningItem[] = [
   {
-    title: "CNC Mill Project (Slot 01)",
-    caption: "Placeholder for machined part photos, setup notes, and measured tolerances.",
-    tags: ["6061 Aluminum", "3-Axis Mill"],
+    title: "Telescope Finder Scope (Built from Prints)",
+    caption:
+      "Multi-material precision assembly machined on manual lathe and mill — internal/external threading (UNC 3B, UNF 2A, UNS 2A) across 6061-T6 aluminum (Type II black anodize, bead-blasted & lapped), 932 aluminum bronze, 360 brass, black Delrin, oil-blackened steel, and 0.015\" waterjet stainless.",
+    tags: ["Manual Lathe & Mill", "Multi-Material", "UNC 3B / UNF 2A", "Inspection"],
     image: "",
-    alt: "Placeholder frame for CNC milling project",
+    alt: "Photo slot for machined Telescope Finder Scope assembly",
     isPlaceholder: true,
   },
   {
-    title: "Lathe Turning & Tolerancing (Slot 02)",
-    caption: "Placeholder for turned components, threading passes, and inspection shots.",
-    tags: ["Manual / CNC Lathe", "Inspection"],
+    title: "Haas CNC, Hand G-Code & NCSIMUL",
+    caption:
+      "Fusion 360 CAD/CAM setups and hand-authored G-code verified in NCSIMUL, run on Haas CNC mills (NGC & Classic Control) with in-process dimensional inspection.",
+    tags: ["Haas NGC / Classic", "Hand G-Code", "NCSIMUL", "Fusion 360"],
     image: "",
-    alt: "Placeholder frame for lathe turning project",
+    alt: "Photo slot for Haas CNC part and NCSIMUL verification",
     isPlaceholder: true,
   },
   {
-    title: "Fixturing & Setup Notes (Slot 03)",
-    caption: "Placeholder for workholding setups, CAM toolpaths, and shop process photos.",
-    tags: ["Workholding", "CAM"],
+    title: "Phone Stand — CAD & Technical Drawings",
+    caption:
+      "Orthographic and isometric technical drawings for a phone stand engineered around center-of-gravity stability (CAD design study; unmachined).",
+    tags: ["Orthographic & Iso", "CAD Design", "Print Authoring"],
     image: "",
-    alt: "Placeholder frame for fixturing and setup notes",
+    alt: "Photo slot for orthographic and isometric phone stand drawings",
     isPlaceholder: true,
   },
 ];
