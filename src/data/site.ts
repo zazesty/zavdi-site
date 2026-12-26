@@ -43,7 +43,7 @@ export const site = {
     "I build self-hosted AI tooling, automated Rust formal verification & UB-hunting pipelines, and reproducible civic tax models — alongside hands-on CNC and shop machining.",
   links: {
     github: "https://github.com/zazesty",
-    linkedin: "",
+    linkedin: "https://www.linkedin.com/in/zavdi-az/",
     email: "",
   },
 };
@@ -123,14 +123,6 @@ export const secondaryProjects: SecondaryProject[] = [
     summary:
       "Configuration-as-code backup and idempotent rebuild runbook (setup.sh) for a Debian VPS — managing systemd units, timers, daily drift detection, and secret-isolated ops.",
     tags: ["Debian", "systemd", "Bash", "IaC"],
-  },
-  {
-    name: "FreeCAD CAM Bug Reports",
-    subtitle: "Deterministic Headless G-Code Verification",
-    url: "https://github.com/FreeCAD/FreeCAD/issues?q=author%3Azazesty",
-    summary:
-      "Minimal deterministic headless reproductions of CAM Profile (#35276) and PocketShape (#35275) bounding-box G-code escapes discovered during CNC toolpath validation.",
-    tags: ["FreeCAD", "CAM", "G-Code", "CNC"],
   },
 ];
 
