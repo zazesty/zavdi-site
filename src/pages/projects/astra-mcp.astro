@@ -1,0 +1,263 @@
+---
+import Base from "../../layouts/Base.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import { site } from "../../data/site";
+---
+
+<Base
+  title={`Astra MCP Router — ${site.name}`}
+  description="Interactive multi-model MCP routing visualizer for ad-astra: caller-aware synthesis, seat auto-fill, grounding rules, and API failover."
+>
+  <SiteHeader active="projects" />
+
+  <main>
+    <section class="subpage-hero">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="/">Home</a> / <a href="/projects">Projects</a> / <span>Astra MCP Router</span>
+        </div>
+        <h1>Astra Multi-Model MCP Router</h1>
+        <p>
+          Self-hosted TypeScript MCP server (<code>ad-astra</code>) exposing 13 tools across 5 model
+          families with caller-aware second-opinion routing, gateway-to-direct failover, salvage
+          resiliency, and embeddings-backed shared memory.
+        </p>
+
+        <div class="stat-strip">
+          <div class="stat-box">
+            <div class="stat-box-val">13</div>
+            <div class="stat-box-lbl">MCP Tools Exposed</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-val">5</div>
+            <div class="stat-box-lbl">Model Families</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-val">60s</div>
+            <div class="stat-box-lbl">Fail-Fast Salvage Cap</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-val" id="astra-updated">Live</div>
+            <div class="stat-box-lbl">ad-astra Last Push</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">Interactive Routing Simulator</span>
+          <h2><code>ask_panel</code> Caller-Aware Routing</h2>
+          <p>
+            Select which AI client is calling <code>ask_panel</code> and toggle web grounding to see
+            how Astra picks the synthesis judge, auto-fills diverse seats, and routes failover.
+          </p>
+        </div>
+
+        <div class="panel-box">
+          <div class="toolbar">
+            <span class="mono muted-note">Caller:</span>
+            <button class="pill-btn active" data-caller="grok">Grok</button>
+            <button class="pill-btn" data-caller="openai">OpenAI / GPT</button>
+            <button class="pill-btn" data-caller="google">Google / Gemini</button>
+            <button class="pill-btn" data-caller="claude">Claude</button>
+            <button class="pill-btn" data-caller="unknown">Unknown</button>
+            <label style="margin-left:auto; display:inline-flex; align-items:center; gap:0.4rem; font-size:0.84rem; cursor:pointer;">
+              <input id="astra-grounded" type="checkbox" />
+              <span class="mono">grounded: true</span>
+            </label>
+          </div>
+
+          <div class="flow-steps" id="astra-flow">
+            <div class="flow-node highlight">
+              <div class="flow-step-num">01 / CALLER</div>
+              <h4 id="route-caller">Grok</h4>
+              <p id="route-caller-note">Avoids echo-chamber by picking a cross-family judge.</p>
+            </div>
+            <div class="flow-node highlight">
+              <div class="flow-step-num">02 / JUDGE (SYNTHESIS)</div>
+              <h4 id="route-judge">Claude Opus (low)</h4>
+              <p id="route-judge-note">First second-opinion model for this caller family.</p>
+            </div>
+            <div class="flow-node">
+              <div class="flow-step-num">03 / AUTO-FILL SEATS</div>
+              <h4 id="route-seats">Opus · Muse Wonder · Neon · Sol</h4>
+              <p id="route-seats-note">2–4 diverse seats; Meta Muse Wonder second.</p>
+            </div>
+            <div class="flow-node">
+              <div class="flow-step-num">04 / GROUNDING &amp; FAILOVER</div>
+              <h4 id="route-ground">Standard Panel</h4>
+              <p id="route-ground-note">60s timeout, 0 retry → salvage; OR → direct Gemini failover.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">Tool Surface (13 Tools)</span>
+          <h2>Filterable MCP Catalog</h2>
+        </div>
+
+        <div class="panel-box">
+          <div class="toolbar">
+            <button class="pill-btn active" data-cat="all">All (13)</button>
+            <button class="pill-btn" data-cat="panel">Panel &amp; Research</button>
+            <button class="pill-btn" data-cat="memory">Shared Memory</button>
+            <button class="pill-btn" data-cat="telemetry">Telemetry</button>
+            <button class="pill-btn" data-cat="ops">Operator &amp; Todos</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tool</th>
+                  <th>Category</th>
+                  <th>Purpose</th>
+                </tr>
+              </thead>
+              <tbody id="astra-tools-tbody"></tbody>
+            </table>
+          </div>
+
+          <div style="margin-top:1rem; display:flex; gap:0.75rem; flex-wrap:wrap;">
+            <a class="btn btn-secondary" href="https://github.com/zazesty/ad-astra" target="_blank" rel="noopener noreferrer">
+              zazesty/ad-astra ↗
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/zazesty/astra-config" target="_blank" rel="noopener noreferrer">
+              zazesty/astra-config ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</Base>
+
+<script>
+  const routes: Record<string, { label: string; judge: string; seats: string; googleCaller?: boolean }> = {
+    grok: {
+      label: "Grok",
+      judge: "Claude Opus (low)",
+      seats: "Opus → Muse Wonder → Neon → Sol",
+    },
+    openai: {
+      label: "OpenAI / GPT",
+      judge: "Claude Opus (low)",
+      seats: "Opus → Muse Wonder → Grok → Neon",
+    },
+    google: {
+      label: "Google / Gemini",
+      judge: "Claude Opus (low)",
+      seats: "Opus → Muse Wonder → Grok → Sol",
+      googleCaller: true,
+    },
+    claude: {
+      label: "Claude",
+      judge: "Gemini Neon (low)",
+      seats: "Neon → Muse Wonder → Grok → Sol",
+    },
+    unknown: {
+      label: "Unknown Caller",
+      judge: "Gemini Neon (low)",
+      seats: "Neon → Muse Wonder → Grok → Sol",
+    },
+  };
+
+  let activeCaller = "grok";
+  const groundedToggle = document.getElementById("astra-grounded") as HTMLInputElement;
+
+  function renderRoute() {
+    const r = routes[activeCaller];
+    const grounded = groundedToggle.checked;
+    document.getElementById("route-caller")!.textContent = r.label;
+    document.getElementById("route-judge")!.textContent = r.judge;
+    document.getElementById("route-seats")!.textContent = r.seats;
+
+    if (grounded && r.googleCaller) {
+      document.getElementById("route-ground")!.textContent = "Non-Gemini Web-Grounded Seat";
+      document.getElementById("route-ground-note")!.textContent =
+        "Google callers skip automatic Neon grounding; forced grounding routes to a non-Gemini web seat.";
+    } else if (grounded) {
+      document.getElementById("route-ground")!.textContent = "Native Grounded Seat Active";
+      document.getElementById("route-ground-note")!.textContent =
+        "Gemini Neon native search grounding enabled with OpenRouter → direct API failover.";
+    } else if (r.googleCaller) {
+      document.getElementById("route-ground")!.textContent = "Auto-Grounding Skipped";
+      document.getElementById("route-ground-note")!.textContent =
+        "Google callers already have native search; panel stays fast with 60s salvage cap.";
+    } else {
+      document.getElementById("route-ground")!.textContent = "Standard Panel Resiliency";
+      document.getElementById("route-ground-note")!.textContent =
+        "60s + 0 timeout-retry fail-fast to salvage; OR → direct failover for Gemini.";
+    }
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("[data-caller]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-caller]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeCaller = btn.dataset.caller || "grok";
+      renderRoute();
+    });
+  });
+  groundedToggle.addEventListener("change", renderRoute);
+  renderRoute();
+
+  const tools = [
+    { name: "ask_panel", cat: "panel", desc: "Concurrent multi-model second opinions with caller-aware synthesis." },
+    { name: "research_fanout", cat: "panel", desc: "Parallel evidence-gathering legs with grounded Gemini Helium." },
+    { name: "memory_search", cat: "memory", desc: "Hybrid semantic + lexical search over shared knowledge base." },
+    { name: "memory_retrieve", cat: "memory", desc: "Fetch full canonical memory note by slug." },
+    { name: "memory_upsert", cat: "memory", desc: "Atomic delta upsert with automatic [[slug]] link harvesting." },
+    { name: "memory_list", cat: "memory", desc: "List indexed knowledge-base slugs and metadata." },
+    { name: "personal_memory_sync", cat: "memory", desc: "Structured sync bridge for operator personal memory." },
+    { name: "get_odds", cat: "telemetry", desc: "Live prediction-market odds (Kalshi series & contracts)." },
+    { name: "get_news_digest", cat: "telemetry", desc: "Curated RSS/news telemetry digest." },
+    { name: "get_metrics", cat: "telemetry", desc: "Live server latency, failover, and tool usage metrics." },
+    { name: "get_operator_context", cat: "ops", desc: "Read-only live rails (OPERATOR.md, AGENTS.md, open todos)." },
+    { name: "standing_todo_add", cat: "ops", desc: "Park signed durable work items into standing todos." },
+    { name: "standing_todo_update", cat: "ops", desc: "Update priority, status, or next-step notes on todos." },
+  ];
+
+  let catFilter = "all";
+  function renderTools() {
+    const filtered = tools.filter((t) => catFilter === "all" || t.cat === catFilter);
+    document.getElementById("astra-tools-tbody")!.innerHTML = filtered
+      .map(
+        (t) => `
+      <tr>
+        <td class="mono">${t.name}</td>
+        <td><span class="tag">${t.cat}</span></td>
+        <td>${t.desc}</td>
+      </tr>`
+      )
+      .join("");
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("[data-cat]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-cat]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      catFilter = btn.dataset.cat || "all";
+      renderTools();
+    });
+  });
+  renderTools();
+
+  fetch("https://api.github.com/repos/zazesty/ad-astra")
+    .then((r) => (r.ok ? r.json() : Promise.reject()))
+    .then((repo) => {
+      if (repo?.pushed_at) {
+        document.getElementById("astra-updated")!.textContent = String(repo.pushed_at).slice(0, 10);
+      }
+    })
+    .catch(() => {});
+</script>

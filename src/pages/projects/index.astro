@@ -1,0 +1,102 @@
+---
+import Base from "../../layouts/Base.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import { showcaseProjects, secondaryProjects, site } from "../../data/site";
+---
+
+<Base title={`Projects — ${site.name}`} description="Interactive deep-dives across CLE LVT modeling, Kani Rust std formal verification, Miri UB auditing, and Astra multi-model MCP routing.">
+  <SiteHeader active="projects" />
+
+  <main>
+    <section class="subpage-hero">
+      <div class="container">
+        <div class="breadcrumb"><a href="/">Home</a> / <span>Projects</span></div>
+        <h1>Software &amp; Verification Projects</h1>
+        <p>
+          Four interactive deep-dives backed by live client-side GitHub data, plus supporting
+          infrastructure and upstream bug-report work.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">Interactive Deep-Dives</span>
+          <h2>Live Showcase</h2>
+        </div>
+
+        <div class="kpi-grid">
+          {
+            showcaseProjects.map((project) => (
+              <article class="kpi-card">
+                <div class="kpi-top">
+                  <div>
+                    <h3 class="project-name">{project.name}</h3>
+                    <p class="project-subtitle">{project.subtitle}</p>
+                  </div>
+                </div>
+                <div class="kpi-metric">
+                  <span class="kpi-value">{project.fallbackKpi.primary}</span>
+                  <span class="kpi-label">{project.fallbackKpi.label}</span>
+                </div>
+                <p class="kpi-sub">{project.fallbackKpi.secondary}</p>
+                <p class="project-summary">{project.summary}</p>
+                <div class="tag-list">
+                  {project.tags.map((tag) => (
+                    <span class="tag">{tag}</span>
+                  ))}
+                </div>
+                <div class="kpi-actions">
+                  <a href={project.href}>Open Interactive Explorer →</a>
+                  <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
+                    GitHub ↗
+                  </a>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">Infrastructure &amp; Upstream</span>
+          <h2>Additional Engineering Work</h2>
+        </div>
+
+        <div class="project-grid">
+          {
+            secondaryProjects.map((project) => (
+              <article class="project-card">
+                <div class="project-card-top">
+                  <h3 class="project-name">{project.name}</h3>
+                  <p class="project-subtitle">{project.subtitle}</p>
+                </div>
+                <p class="project-summary">{project.summary}</p>
+                <div class="tag-list">
+                  {project.tags.map((tag) => (
+                    <span class="tag">{tag}</span>
+                  ))}
+                </div>
+                <a
+                  class="project-link"
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View on GitHub ↗
+                </a>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</Base>

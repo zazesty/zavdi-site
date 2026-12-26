@@ -1,0 +1,299 @@
+---
+import Base from "../../layouts/Base.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import { site } from "../../data/site";
+---
+
+<Base
+  title={`CLE LVT Models — ${site.name}`}
+  description="Interactive 4:1 split-rate Land Value Tax explorer for Milwaukee and Eau Claire, WI, backed by live LVTShift PR telemetry."
+>
+  <SiteHeader active="projects" />
+
+  <main>
+    <section class="subpage-hero">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="/">Home</a> / <a href="/projects">Projects</a> / <span>CLE LVT Models</span>
+        </div>
+        <h1>CLE Split-Rate Land Value Tax Models</h1>
+        <p>
+          Parcel-level 4:1 split-rate LVT shifts for Wisconsin municipalities contributed to the
+          Center for Land Economics (<code>LVTShift</code>), enforced by an automated revenue-neutrality
+          and levy verification gate.
+        </p>
+
+        <div class="stat-strip">
+          <div class="stat-box">
+            <div class="stat-box-val">0.0000%</div>
+            <div class="stat-box-lbl">Levy Error (Verified)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-val">0.000000%</div>
+            <div class="stat-box-lbl">Neutrality Delta</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-val">4 : 1</div>
+            <div class="stat-box-lbl">Land : Improvement Ratio</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-val" id="cle-pr-count">3 PRs</div>
+            <div class="stat-box-lbl" id="cle-pr-status-lbl">Live GitHub Status</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">City &amp; Gate Explorer</span>
+          <h2>Model Deliverables &amp; Live PR Status</h2>
+          <p>Switch between city models and the verification gate, with live status fetched from GitHub.</p>
+        </div>
+
+        <div class="panel-box">
+          <div class="toolbar" role="tablist" aria-label="CLE LVT targets">
+            <button class="pill-btn active" data-city="milwaukee">Milwaukee, WI (PR #22)</button>
+            <button class="pill-btn" data-city="eau_claire">Eau Claire, WI (PR #23)</button>
+            <button class="pill-btn" data-city="gate">verify_lvt_gate.py (PR #21)</button>
+          </div>
+
+          <div id="city-detail">
+            <!-- Hydrated by script -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">Interactive Mechanics</span>
+          <h2>4:1 Split-Rate Parcel Tax Shift Simulator</h2>
+          <p>
+            Under a revenue-neutral 4:1 split-rate shift, parcels with a higher share of value in
+            improvements (homes, apartments, active businesses) pay less than under a uniform tax,
+            while under-improved land (vacant/surface lots) pays more.
+          </p>
+        </div>
+
+        <div class="panel-box sim-grid">
+          <div>
+            <div class="range-row">
+              <label for="sim-land-share">
+                <span>Parcel Land Share of Total Value</span>
+                <span class="mono" id="sim-land-share-val">25%</span>
+              </label>
+              <input id="sim-land-share" type="range" min="5" max="95" value="25" step="1" />
+              <span class="muted-note">
+                Typical dense residential / apartments: ~15–25% · Vacant / surface parking: ~80–95%
+              </span>
+            </div>
+
+            <div class="range-row">
+              <label for="sim-city-avg">
+                <span>Citywide Average Land Share</span>
+                <span class="mono" id="sim-city-avg-val">28%</span>
+              </label>
+              <input id="sim-city-avg" type="range" min="15" max="50" value="28" step="1" />
+            </div>
+
+            <div class="range-row">
+              <label for="sim-assessed">
+                <span>Parcel Assessed Value</span>
+                <span class="mono" id="sim-assessed-val">$300,000</span>
+              </label>
+              <input id="sim-assessed" type="range" min="100000" max="1000000" value="300000" step="25000" />
+            </div>
+          </div>
+
+          <div class="panel-box" style="background: var(--bg);">
+            <div class="section-label" style="margin-bottom:0.5rem;">Annual Tax Comparison (2.0% Uniform Baseline)</div>
+            <div class="bar-list" style="margin-bottom:1rem;">
+              <div class="bar-row">
+                <span class="mono">Uniform</span>
+                <div class="bar-track"><div class="bar-fill" id="bar-uniform" style="width:50%;"></div></div>
+                <span class="mono" id="val-uniform">$6,000</span>
+              </div>
+              <div class="bar-row">
+                <span class="mono">4:1 Split</span>
+                <div class="bar-track"><div class="bar-fill" id="bar-split" style="width:45%;"></div></div>
+                <span class="mono" id="val-split">$5,742</span>
+              </div>
+            </div>
+            <div class="stat-box" style="background:var(--surface);">
+              <div class="stat-box-val" id="val-delta">-$258 / yr (-4.3%)</div>
+              <div class="stat-box-lbl" id="val-verdict">Tax decreases — improvements are rewarded over idle land.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</Base>
+
+<script>
+  interface CitySpec {
+    title: string;
+    pr: number;
+    url: string;
+    sources: string;
+    levyErr: string;
+    neutrality: string;
+    notes: string;
+    file: string;
+  }
+
+  const cities: Record<string, CitySpec> = {
+    milwaukee: {
+      title: "Milwaukee, WI — 4:1 Split-Rate LVT Model",
+      pr: 22,
+      url: "https://github.com/Center-for-Land-Economics/LVTShift/pull/22",
+      sources: "UW SCO Statewide Parcels V12 + City of Milwaukee MPROP 2025",
+      levyErr: "0.0000%",
+      neutrality: "0.000000%",
+      file: "cities/milwaukee/model.ipynb",
+      notes:
+        "Joins parcel geometries with 2025 MPROP assessment rolls, computes revenue-neutral 4:1 land-to-improvement mill rates, and passes every automated levy & neutrality check.",
+    },
+    eau_claire: {
+      title: "Eau Claire, WI — 4:1 Split-Rate LVT Model",
+      pr: 23,
+      url: "https://github.com/Center-for-Land-Economics/LVTShift/pull/23",
+      sources: "UW SCO Statewide Parcels V12 + WI DOR TVC25",
+      levyErr: "0.0000%",
+      neutrality: "0.000000%",
+      file: "cities/eau_claire/model.ipynb",
+      notes:
+        "Models Eau Claire's municipal tax base with WI DOR TVC25 tax-rate reconciliation, validating exact revenue neutrality and parcel-level distributional impacts.",
+    },
+    gate: {
+      title: "verify_lvt_gate.py & WI/PA Reference Adapters",
+      pr: 21,
+      url: "https://github.com/Center-for-Land-Economics/LVTShift/pull/21",
+      sources: "Reusable CI/verification harness across WI & PA municipal datasets",
+      levyErr: "Enforced ≤ 0.01%",
+      neutrality: "Enforced exact",
+      file: "verify_lvt_gate.py",
+      notes:
+        "Deterministic verification gate that validates split-rate ratios, total levy conservation, exemption handling, and schema integrity before a city model PR can ship.",
+    },
+  };
+
+  const livePrState: Record<number, { state: string; merged: boolean; title?: string }> = {
+    21: { state: "open", merged: false },
+    22: { state: "open", merged: false },
+    23: { state: "open", merged: false },
+  };
+
+  let activeCity = "milwaukee";
+
+  function renderCity() {
+    const spec = cities[activeCity];
+    const pr = livePrState[spec.pr];
+    const badgeClass = pr.merged ? "status-merged" : pr.state === "open" ? "status-open" : "status-closed";
+    const badgeText = pr.merged ? "merged" : pr.state;
+    const el = document.getElementById("city-detail");
+    if (!el) return;
+    el.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+        <div>
+          <h3 style="margin:0 0 0.2rem; font-size:1.1rem;">${spec.title}</h3>
+          <div class="mono muted-note">${spec.file}</div>
+        </div>
+        <span class="status-pill ${badgeClass}">PR #${spec.pr} · ${badgeText}</span>
+      </div>
+      <p style="margin:0 0 1rem; font-size:0.92rem; color:var(--ink-muted);">${spec.notes}</p>
+      <div class="table-wrap" style="margin-bottom:1rem;">
+        <table class="data-table">
+          <tbody>
+            <tr><th>Data Sources</th><td>${spec.sources}</td></tr>
+            <tr><th>Levy Error</th><td class="mono">${spec.levyErr}</td></tr>
+            <tr><th>Revenue Neutrality</th><td class="mono">${spec.neutrality}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <a class="btn btn-secondary" href="${spec.url}" target="_blank" rel="noopener noreferrer">Inspect PR #${spec.pr} on GitHub ↗</a>
+    `;
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("[data-city]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-city]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeCity = btn.dataset.city || "milwaukee";
+      renderCity();
+    });
+  });
+
+  renderCity();
+
+  // Live GitHub PR status fetch
+  Promise.all(
+    [21, 22, 23].map((num) =>
+      fetch(`https://api.github.com/repos/Center-for-Land-Economics/LVTShift/pulls/${num}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d && d.number) {
+            livePrState[d.number] = { state: d.state, merged: Boolean(d.merged) };
+          }
+        })
+        .catch(() => {})
+    )
+  ).then(() => {
+    const openCount = Object.values(livePrState).filter((p) => p.state === "open").length;
+    const mergedCount = Object.values(livePrState).filter((p) => p.merged).length;
+    const countEl = document.getElementById("cle-pr-count");
+    const lblEl = document.getElementById("cle-pr-status-lbl");
+    if (countEl) countEl.textContent = `${openCount} open / ${mergedCount} merged`;
+    if (lblEl) lblEl.textContent = "Live GitHub PRs (#21–#23)";
+    renderCity();
+  });
+
+  // Interactive 4:1 split-rate simulator
+  const landInput = document.getElementById("sim-land-share") as HTMLInputElement;
+  const avgInput = document.getElementById("sim-city-avg") as HTMLInputElement;
+  const valInput = document.getElementById("sim-assessed") as HTMLInputElement;
+
+  function updateSim() {
+    const s = Number(landInput.value) / 100;
+    const avg = Number(avgInput.value) / 100;
+    const assessed = Number(valInput.value);
+    const baseRate = 0.02;
+
+    const uniformTax = assessed * baseRate;
+    // Revenue-neutral 4:1 split rate: r_imp * (4*avg + (1 - avg)) = baseRate
+    const rImp = baseRate / (1 + 3 * avg);
+    const rLand = 4 * rImp;
+    const splitTax = assessed * (s * rLand + (1 - s) * rImp);
+    const delta = splitTax - uniformTax;
+    const pct = (delta / uniformTax) * 100;
+
+    document.getElementById("sim-land-share-val")!.textContent = `${Math.round(s * 100)}%`;
+    document.getElementById("sim-city-avg-val")!.textContent = `${Math.round(avg * 100)}%`;
+    document.getElementById("sim-assessed-val")!.textContent = `$${assessed.toLocaleString()}`;
+
+    const maxTax = Math.max(uniformTax, splitTax, 1);
+    (document.getElementById("bar-uniform") as HTMLElement).style.width = `${(uniformTax / maxTax) * 100}%`;
+    (document.getElementById("bar-split") as HTMLElement).style.width = `${(splitTax / maxTax) * 100}%`;
+
+    document.getElementById("val-uniform")!.textContent = `$${Math.round(uniformTax).toLocaleString()}`;
+    document.getElementById("val-split")!.textContent = `$${Math.round(splitTax).toLocaleString()}`;
+
+    const sign = delta >= 0 ? "+" : "-";
+    document.getElementById("val-delta")!.textContent = `${sign}$${Math.abs(Math.round(delta)).toLocaleString()} / yr (${delta >= 0 ? "+" : ""}${pct.toFixed(1)}%)`;
+    document.getElementById("val-verdict")!.textContent =
+      delta < -1
+        ? "Tax decreases — improvements are rewarded over idle land."
+        : delta > 1
+          ? "Tax increases — high land-share parcel incentivized for infill development."
+          : "Break-even parcel at the citywide average land share.";
+  }
+
+  [landInput, avgInput, valInput].forEach((el) => el.addEventListener("input", updateSim));
+  updateSim();
+</script>

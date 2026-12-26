@@ -1,0 +1,341 @@
+---
+import Base from "../../layouts/Base.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import { site } from "../../data/site";
+---
+
+<Base
+  title={`Kani Rust std Proofs — ${site.name}`}
+  description="Live filterable explorer of Kani formal verification proof harnesses for Rust core and alloc."
+>
+  <SiteHeader active="projects" />
+
+  <main>
+    <section class="subpage-hero">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="/">Home</a> / <a href="/projects">Projects</a> / <span>Kani Rust std Proofs</span>
+        </div>
+        <h1>Kani Rust <code>std</code> Proof Explorer</h1>
+        <p>
+          Mechanically verified Kani proof harnesses for unsafe functions in Rust's <code>core</code>
+          and <code>alloc</code>, fetched live from <code>zazesty/rust-std-kani-proofs</code>. Every
+          bundle passes strict anti-cheat checks and a mandatory negative-control failure test.
+        </p>
+
+        <div class="stat-strip">
+          <div class="stat-box">
+            <div class="stat-box-val" id="kani-total">488</div>
+            <div class="stat-box-lbl">Harnesses Proved Safe</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-val" id="kani-unsafe">483</div>
+            <div class="stat-box-lbl">Unsafe Functions Covered</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-val" id="kani-challenges">23</div>
+            <div class="stat-box-lbl">Upstream Challenges</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-val" id="kani-neg">100%</div>
+            <div class="stat-box-lbl">Negative-Control Pass</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">Challenge Distribution</span>
+          <h2>Top Verified Challenges</h2>
+          <p id="kani-sync-note">Fetching live ledger from GitHub…</p>
+        </div>
+
+        <div class="panel-box">
+          <div class="bar-list" id="kani-challenge-bars">
+            <div class="muted-note">Loading live challenge breakdown…</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">Interactive Ledger</span>
+          <h2>Filter Proof Harnesses</h2>
+          <p>
+            Search by Rust function or harness name, filter by crate or challenge, and open any
+            verified <code>patch.diff</code> on GitHub.
+          </p>
+        </div>
+
+        <div class="panel-box">
+          <div class="toolbar">
+            <input
+              id="kani-search"
+              class="search-input"
+              type="search"
+              placeholder="Filter function or harness (e.g. NonNull, unwrap_unchecked, slice)…"
+            />
+            <button class="pill-btn active" data-crate="all">All Crates</button>
+            <button class="pill-btn" data-crate="core">core</button>
+            <button class="pill-btn" data-crate="alloc">alloc</button>
+            <select id="kani-challenge-select" class="select-input" aria-label="Filter by challenge">
+              <option value="all">All Challenges</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Challenge</th>
+                  <th>Crate</th>
+                  <th>Target Function</th>
+                  <th>Kani (s)</th>
+                  <th>Receipt</th>
+                </tr>
+              </thead>
+              <tbody id="kani-tbody">
+                <tr><td colspan="6" class="muted-note">Loading live ledger…</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.9rem; flex-wrap:wrap; gap:0.5rem;">
+            <span class="muted-note mono" id="kani-count-note"></span>
+            <button id="kani-more-btn" class="btn btn-secondary" style="display:none;">Show 25 more</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="panel-box">
+          <span class="section-label">Upstream Submissions</span>
+          <h2 style="margin:0 0 0.5rem; font-size:1.2rem;">Upstream <code>model-checking/verify-rust-std</code> PRs</h2>
+          <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/model-checking/verify-rust-std/pull/891"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              PR #891 — Challenge #383 (alloc) ↗
+            </a>
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/model-checking/verify-rust-std/pull/884"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              PR #884 — Challenge #656 (core) ↗
+            </a>
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/zazesty/rust-std-kani-proofs"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Full Companion Ledger Repo ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</Base>
+
+<script>
+  interface LedgerRow {
+    date: string;
+    challenge_issue: string;
+    crate: string;
+    target_fn: string;
+    is_unsafe: boolean;
+    harness_name: string;
+    patch_path: string;
+    kani_seconds: number;
+    peak_rss_mb: number;
+    neg_control_passed: boolean;
+  }
+
+  const FALLBACK_ROWS: LedgerRow[] = [
+    {
+      date: "2026-12-25",
+      challenge_issue: "273",
+      crate: "core",
+      target_fn: "core::result::Result::unwrap_unchecked",
+      is_unsafe: true,
+      harness_name: "check_result_unwrap_unchecked",
+      patch_path: "proofs/challenge-273/check_result_unwrap_unchecked/patch.diff",
+      kani_seconds: 34.8,
+      peak_rss_mb: 1603.4,
+      neg_control_passed: true,
+    },
+    {
+      date: "2026-12-25",
+      challenge_issue: "273",
+      crate: "core",
+      target_fn: "core::ptr::NonNull::byte_add",
+      is_unsafe: true,
+      harness_name: "check_nonnull_byte_add",
+      patch_path: "proofs/challenge-273/check_nonnull_byte_add/patch.diff",
+      kani_seconds: 34.4,
+      peak_rss_mb: 1602.6,
+      neg_control_passed: true,
+    },
+    {
+      date: "2026-12-22",
+      challenge_issue: "61",
+      crate: "alloc",
+      target_fn: "string::String::from_raw_parts",
+      is_unsafe: true,
+      harness_name: "check_string_from_raw_parts",
+      patch_path: "proofs/challenge-61/check_string_from_raw_parts/patch.diff",
+      kani_seconds: 41.89,
+      peak_rss_mb: 1601.2,
+      neg_control_passed: true,
+    },
+  ];
+
+  let allRows: LedgerRow[] = [];
+  let crateFilter = "all";
+  let challengeFilter = "all";
+  let searchQuery = "";
+  let visibleLimit = 25;
+
+  function renderBars(rows: LedgerRow[]) {
+    const counts = new Map<string, number>();
+    for (const r of rows) {
+      counts.set(r.challenge_issue, (counts.get(r.challenge_issue) || 0) + 1);
+    }
+    const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+    const max = top[0]?.[1] || 1;
+    const container = document.getElementById("kani-challenge-bars");
+    if (!container) return;
+    container.innerHTML = top
+      .map(
+        ([ch, n]) => `
+      <div class="bar-row">
+        <a class="mono" href="https://github.com/model-checking/verify-rust-std/issues/${ch}" target="_blank" rel="noopener noreferrer">#${ch}</a>
+        <div class="bar-track"><div class="bar-fill" style="width:${((n / max) * 100).toFixed(1)}%"></div></div>
+        <span class="mono" style="text-align:right;">${n}</span>
+      </div>`
+      )
+      .join("");
+
+    const sel = document.getElementById("kani-challenge-select") as HTMLSelectElement;
+    if (sel) {
+      const sorted = [...counts.entries()].sort((a, b) => Number(a[0]) - Number(b[0]));
+      sel.innerHTML =
+        `<option value="all">All Challenges (${sorted.length})</option>` +
+        sorted.map(([ch, n]) => `<option value="${ch}">#${ch} (${n})</option>`).join("");
+    }
+  }
+
+  function renderTable() {
+    const q = searchQuery.toLowerCase();
+    const filtered = allRows.filter((r) => {
+      if (crateFilter !== "all" && r.crate !== crateFilter) return false;
+      if (challengeFilter !== "all" && r.challenge_issue !== challengeFilter) return false;
+      if (q && !`${r.target_fn} ${r.harness_name} #${r.challenge_issue}`.toLowerCase().includes(q)) {
+        return false;
+      }
+      return true;
+    });
+
+    const slice = filtered.slice(0, visibleLimit);
+    const tbody = document.getElementById("kani-tbody");
+    if (tbody) {
+      tbody.innerHTML =
+        slice.length === 0
+          ? `<tr><td colspan="6" class="muted-note">No matching proof harnesses.</td></tr>`
+          : slice
+              .map(
+                (r) => `
+          <tr>
+            <td class="mono">${r.date}</td>
+            <td class="mono"><a href="https://github.com/model-checking/verify-rust-std/issues/${r.challenge_issue}" target="_blank" rel="noopener noreferrer">#${r.challenge_issue}</a></td>
+            <td class="mono">${r.crate}</td>
+            <td class="mono" style="word-break:break-word;">${r.target_fn}</td>
+            <td class="mono">${Number(r.kani_seconds).toFixed(1)}s</td>
+            <td class="mono"><a href="https://github.com/zazesty/rust-std-kani-proofs/blob/main/${r.patch_path}" target="_blank" rel="noopener noreferrer">patch.diff ↗</a></td>
+          </tr>`
+              )
+              .join("");
+    }
+
+    const countEl = document.getElementById("kani-count-note");
+    if (countEl) countEl.textContent = `Showing ${slice.length} of ${filtered.length} matching harnesses`;
+
+    const moreBtn = document.getElementById("kani-more-btn") as HTMLButtonElement;
+    if (moreBtn) {
+      moreBtn.style.display = filtered.length > visibleLimit ? "inline-flex" : "none";
+    }
+  }
+
+  function hydrate(rows: LedgerRow[], isLive: boolean) {
+    allRows = [...rows].reverse(); // newest first
+    const unsafeCount = allRows.filter((r) => r.is_unsafe).length;
+    const challenges = new Set(allRows.map((r) => r.challenge_issue)).size;
+    const negPass = allRows.filter((r) => r.neg_control_passed).length;
+
+    document.getElementById("kani-total")!.textContent = String(allRows.length);
+    document.getElementById("kani-unsafe")!.textContent = String(unsafeCount);
+    document.getElementById("kani-challenges")!.textContent = String(challenges);
+    document.getElementById("kani-neg")!.textContent = `${Math.round((negPass / Math.max(allRows.length, 1)) * 100)}%`;
+    document.getElementById("kani-sync-note")!.textContent = isLive
+      ? `Live from GitHub raw ledger (${allRows.length} verified entries).`
+      : "Showing built-in fallback snapshot (GitHub raw fetch unavailable).";
+
+    renderBars(allRows);
+    renderTable();
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("[data-crate]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-crate]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      crateFilter = btn.dataset.crate || "all";
+      visibleLimit = 25;
+      renderTable();
+    });
+  });
+
+  document.getElementById("kani-challenge-select")?.addEventListener("change", (e) => {
+    challengeFilter = (e.target as HTMLSelectElement).value;
+    visibleLimit = 25;
+    renderTable();
+  });
+
+  document.getElementById("kani-search")?.addEventListener("input", (e) => {
+    searchQuery = (e.target as HTMLInputElement).value;
+    visibleLimit = 25;
+    renderTable();
+  });
+
+  document.getElementById("kani-more-btn")?.addEventListener("click", () => {
+    visibleLimit += 25;
+    renderTable();
+  });
+
+  fetch("https://raw.githubusercontent.com/zazesty/rust-std-kani-proofs/main/ledger.jsonl")
+    .then((r) => (r.ok ? r.text() : Promise.reject()))
+    .then((text) => {
+      const parsed = text
+        .trim()
+        .split("\n")
+        .filter(Boolean)
+        .map((line) => JSON.parse(line) as LedgerRow);
+      hydrate(parsed, true);
+    })
+    .catch(() => hydrate(FALLBACK_ROWS, false));
+</script>

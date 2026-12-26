@@ -1,0 +1,29 @@
+---
+import { site } from "../data/site";
+
+interface Props {
+  active?: "home" | "projects" | "machining";
+}
+
+const { active = "home" } = Astro.props;
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="wordmark" href="/">{site.domain}</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="/" class={active === "home" ? "nav-active" : undefined}>Home</a>
+      <a href="/projects" class={active === "projects" ? "nav-active" : undefined}>Projects</a>
+      <a href="/machining" class={active === "machining" ? "nav-active" : undefined}>Machining</a>
+      <a href={site.links.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      {
+        site.links.linkedin && (
+          <a href={site.links.linkedin} target="_blank" rel="noopener noreferrer">
+            LinkedIn ↗
+          </a>
+        )
+      }
+      {site.links.email && <a href={`mailto:${site.links.email}`}>Email</a>}
+    </nav>
+  </div>
+</header>

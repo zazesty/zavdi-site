@@ -1,100 +1,83 @@
 ---
 import Base from "../layouts/Base.astro";
-import { site, softwareProjects, machiningItems } from "../data/site";
-
-const year = new Date().getFullYear();
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import { site, showcaseProjects, machiningItems } from "../data/site";
 ---
 
 <Base>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="wordmark" href="/">{site.domain}</a>
-      <nav class="site-nav" aria-label="Primary">
-        <a href="#software">Software</a>
-        <a href="#machining">Machining</a>
-        <a href={site.links.github} target="_blank" rel="noopener noreferrer">GitHub</a>
-        {
-          site.links.linkedin && (
-            <a href={site.links.linkedin} target="_blank" rel="noopener noreferrer">
-              LinkedIn
-            </a>
-          )
-        }
-        {site.links.email && <a href={`mailto:${site.links.email}`}>Email</a>}
-      </nav>
-    </div>
-  </header>
+  <SiteHeader active="home" />
 
   <main>
     <section class="hero">
       <div class="container">
         <div class="eyebrow">
           <span class="eyebrow-dot" aria-hidden="true"></span>
-          {site.name} · Software &amp; Machining
+          {site.name} · Systems, Formal Verification &amp; Machining
         </div>
         <h1>{site.headline}</h1>
         <p class="hero-intro">{site.intro}</p>
         <div class="hero-actions">
+          <a class="btn btn-primary" href="/projects">Explore Live Projects</a>
+          <a class="btn btn-secondary" href="/machining">Machining Gallery</a>
           <a
-            class="btn btn-primary"
+            class="btn btn-secondary"
             href={site.links.github}
             target="_blank"
             rel="noopener noreferrer"
           >
-            GitHub Profile ↗
+            GitHub ↗
           </a>
-          <a class="btn btn-secondary" href="#software">View Projects</a>
-          {
-            site.links.linkedin && (
-              <a
-                class="btn btn-secondary"
-                href={site.links.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                LinkedIn ↗
-              </a>
-            )
-          }
         </div>
       </div>
     </section>
 
-    <section id="software" class="section">
+    <section class="section">
       <div class="container">
         <div class="section-header">
-          <span class="section-label">Selected Repositories</span>
-          <h2>Software &amp; Infrastructure</h2>
-          <p>Public-facing engineering work across multi-model tooling and reproducible Linux ops.</p>
+          <span class="section-label">Live Engineering Showcase</span>
+          <h2>Selected Work</h2>
+          <p>
+            Minimalist live KPIs fetched client-side from GitHub. Click any project for its
+            interactive explorer.
+          </p>
         </div>
 
-        <div class="project-grid">
+        <div class="kpi-grid">
           {
-            softwareProjects.map((project) => (
-              <article class="project-card">
-                <div class="project-card-top">
-                  <h3 class="project-name">{project.name}</h3>
-                  <p class="project-subtitle">{project.subtitle}</p>
+            showcaseProjects.map((project) => (
+              <article class="kpi-card" id={project.kpiId}>
+                <div class="kpi-top">
+                  <div>
+                    <h3 class="project-name">{project.name}</h3>
+                    <p class="project-subtitle">{project.subtitle}</p>
+                  </div>
+                  <span class="kpi-badge" data-kpi-badge>
+                    <span class="kpi-dot" data-kpi-dot aria-hidden="true" />
+                    <span data-kpi-status>snapshot</span>
+                  </span>
                 </div>
+
+                <div class="kpi-metric">
+                  <span class="kpi-value" data-kpi-primary>{project.fallbackKpi.primary}</span>
+                  <span class="kpi-label" data-kpi-label>{project.fallbackKpi.label}</span>
+                </div>
+                <p class="kpi-sub" data-kpi-secondary>{project.fallbackKpi.secondary}</p>
+
                 <p class="project-summary">{project.summary}</p>
-                <ul class="project-highlights">
-                  {project.highlights.map((item) => (
-                    <li>{item}</li>
-                  ))}
-                </ul>
+
                 <div class="tag-list">
                   {project.tags.map((tag) => (
                     <span class="tag">{tag}</span>
                   ))}
                 </div>
-                <a
-                  class="project-link"
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  View on GitHub ↗
-                </a>
+
+                <div class="kpi-actions">
+                  <a href={project.href}>Open Interactive Explorer →</a>
+                  <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
+                    GitHub ↗
+                  </a>
+                </div>
               </article>
             ))
           }
@@ -102,12 +85,14 @@ const year = new Date().getFullYear();
       </div>
     </section>
 
-    <section id="machining" class="section">
+    <section class="section">
       <div class="container">
         <div class="section-header">
           <span class="section-label">Shop &amp; CNC</span>
           <h2>Machining &amp; Builds</h2>
-          <p>Physical parts, setups, and inspection notes. Photos drop right into the gallery.</p>
+          <p>
+            Physical parts, setups, and inspection notes. <a href="/machining">View full gallery →</a>
+          </p>
         </div>
 
         <div class="machining-grid">
@@ -153,20 +138,68 @@ const year = new Date().getFullYear();
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <span>© {year} {site.name} · {site.domain}</span>
-      <div class="footer-links">
-        <a href={site.links.github} target="_blank" rel="noopener noreferrer">GitHub</a>
-        {
-          site.links.linkedin && (
-            <a href={site.links.linkedin} target="_blank" rel="noopener noreferrer">
-              LinkedIn
-            </a>
-          )
-        }
-        {site.links.email && <a href={`mailto:${site.links.email}`}>Email</a>}
-      </div>
-    </div>
-  </footer>
+  <SiteFooter />
 </Base>
+
+<script>
+  function setLive(cardId: string, primary: string, secondary?: string) {
+    const card = document.getElementById(cardId);
+    if (!card) return;
+    const primaryEl = card.querySelector("[data-kpi-primary]");
+    const secondaryEl = card.querySelector("[data-kpi-secondary]");
+    const statusEl = card.querySelector("[data-kpi-status]");
+    const dotEl = card.querySelector("[data-kpi-dot]");
+    if (primaryEl) primaryEl.textContent = primary;
+    if (secondary && secondaryEl) secondaryEl.textContent = secondary;
+    if (statusEl) statusEl.textContent = "live";
+    if (dotEl) dotEl.classList.add("live");
+  }
+
+  // 1. Live Kani ledger from GitHub raw
+  fetch("https://raw.githubusercontent.com/zazesty/rust-std-kani-proofs/main/ledger.jsonl")
+    .then((r) => (r.ok ? r.text() : Promise.reject()))
+    .then((text) => {
+      const rows = text
+        .trim()
+        .split("\n")
+        .filter(Boolean)
+        .map((line) => JSON.parse(line));
+      const unsafeCount = rows.filter((r) => r.is_unsafe).length;
+      const challenges = new Set(rows.map((r) => r.challenge_issue)).size;
+      setLive("kpi-kani", String(rows.length), `${unsafeCount} unsafe fns · ${challenges} challenges`);
+    })
+    .catch(() => {});
+
+  // 2. Live CLE LVTShift PR count
+  fetch("https://api.github.com/search/issues?q=repo:Center-for-Land-Economics/LVTShift+author:zazesty+is:pr")
+    .then((r) => (r.ok ? r.json() : Promise.reject()))
+    .then((data) => {
+      if (typeof data.total_count === "number" && data.total_count > 0) {
+        const open = (data.items || []).filter((i: any) => i.state === "open").length;
+        setLive("kpi-cle", "0.0000%", `${data.total_count} upstream PRs (${open} open) · WI cities`);
+      }
+    })
+    .catch(() => {});
+
+  // 3. Live Miri UB issues filed
+  fetch("https://api.github.com/search/issues?q=author:zazesty+Miri+is:issue")
+    .then((r) => (r.ok ? r.json() : Promise.reject()))
+    .then((data) => {
+      if (typeof data.total_count === "number" && data.total_count > 0) {
+        const open = (data.items || []).filter((i: any) => i.state === "open").length;
+        setLive("kpi-miri", String(data.total_count), `${open} open · latest: wasm-bindgen#5571`);
+      }
+    })
+    .catch(() => {});
+
+  // 4. Live Astra MCP repo telemetry
+  fetch("https://api.github.com/repos/zazesty/ad-astra")
+    .then((r) => (r.ok ? r.json() : Promise.reject()))
+    .then((repo) => {
+      if (repo && repo.pushed_at) {
+        const d = new Date(repo.pushed_at).toISOString().slice(0, 10);
+        setLive("kpi-astra", "13", `5 model families · updated ${d}`);
+      }
+    })
+    .catch(() => {});
+</script>

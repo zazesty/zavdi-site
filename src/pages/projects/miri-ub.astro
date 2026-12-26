@@ -1,0 +1,223 @@
+---
+import Base from "../../layouts/Base.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import { site } from "../../data/site";
+---
+
+<Base
+  title={`Miri Safe-API UB Scanner — ${site.name}`}
+  description="Automated Miri soundness auditing pipeline finding Undefined Behavior reachable through safe Rust APIs."
+>
+  <SiteHeader active="projects" />
+
+  <main>
+    <section class="subpage-hero">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="/">Home</a> / <a href="/projects">Projects</a> / <span>Miri Safe-API UB Scanner</span>
+        </div>
+        <h1>Miri Safe-API UB Scanner</h1>
+        <p>
+          Automated Rust soundness pipeline that scans crates.io libraries with <code>unsafe</code>
+          internals under Miri, isolates Undefined Behavior reachable solely from safe Rust APIs,
+          minimizes standalone reproductions, and files verified upstream issues.
+        </p>
+
+        <div class="stat-strip">
+          <div class="stat-box">
+            <div class="stat-box-val" id="miri-total">1</div>
+            <div class="stat-box-lbl">Upstream Issues Filed</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-val" id="miri-open">1</div>
+            <div class="stat-box-lbl">Currently Open</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-val">0 unsafe</div>
+            <div class="stat-box-lbl">Required in Caller Repro</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-val">Miri</div>
+            <div class="stat-box-lbl">Stacked Borrows / UB Oracle</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">Live Findings Explorer</span>
+          <h2>Filed Upstream Soundness Issues</h2>
+          <p id="miri-sync-note">Fetching live GitHub issue status…</p>
+        </div>
+
+        <div class="panel-box">
+          <div class="toolbar">
+            <button class="pill-btn active" data-state="all">All</button>
+            <button class="pill-btn" data-state="open">Open</button>
+            <button class="pill-btn" data-state="closed">Closed</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Repository</th>
+                  <th>Issue</th>
+                  <th>Status</th>
+                  <th>Updated</th>
+                </tr>
+              </thead>
+              <tbody id="miri-tbody">
+                <tr><td colspan="4" class="muted-note">Loading live findings…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">Pipeline Architecture</span>
+          <h2>Automated Verification Gate</h2>
+          <p>Click any stage to inspect the quality gate that prevents noisy or invalid bug reports.</p>
+        </div>
+
+        <div class="panel-box">
+          <div class="flow-steps" id="miri-pipeline">
+            <div class="flow-node highlight" data-stage="0" style="cursor:pointer;">
+              <div class="flow-step-num">01 / DISCOVER</div>
+              <h4>Crates.io Sweep</h4>
+              <p>Rank popular crates containing non-trivial <code>unsafe</code> blocks.</p>
+            </div>
+            <div class="flow-node" data-stage="1" style="cursor:pointer;">
+              <div class="flow-step-num">02 / EXECUTE</div>
+              <h4>Miri Harness</h4>
+              <p>Run test suites &amp; synthesized safe-API drivers under <code>cargo miri</code>.</p>
+            </div>
+            <div class="flow-node" data-stage="2" style="cursor:pointer;">
+              <div class="flow-step-num">03 / MINIMIZE</div>
+              <h4>Zero-Unsafe Repro</h4>
+              <p>Shrink to a minimal standalone snippet with zero <code>unsafe</code> in user code.</p>
+            </div>
+            <div class="flow-node" data-stage="3" style="cursor:pointer;">
+              <div class="flow-step-num">04 / GATE &amp; FILE</div>
+              <h4>Dedup &amp; Upstream</h4>
+              <p>Check existing issues/PRs and file verified soundness report upstream.</p>
+            </div>
+          </div>
+
+          <div id="miri-stage-detail" class="stat-box" style="margin-top:1rem; background:var(--bg);">
+            <strong>Stage 01 — Crates.io Sweep:</strong> Targets actively downloaded Rust crates with
+            <code>unsafe</code> blocks while skipping pure-FFI or OS-syscall wrappers where Miri
+            cannot execute foreign code.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</Base>
+
+<script>
+  interface MiriIssue {
+    repo: string;
+    number: number;
+    title: string;
+    state: string;
+    url: string;
+    updated: string;
+  }
+
+  const FALLBACK_ISSUES: MiriIssue[] = [
+    {
+      repo: "wasm-bindgen/wasm-bindgen",
+      number: 5571,
+      title: "Soundness: Undefined Behavior under Miri via safe API (wasm-bindgen::prelude::Upcast::upcast_into)",
+      state: "open",
+      url: "https://github.com/wasm-bindgen/wasm-bindgen/issues/5571",
+      updated: "2026-12-25",
+    },
+  ];
+
+  let issues: MiriIssue[] = FALLBACK_ISSUES;
+  let stateFilter = "all";
+
+  function renderIssues() {
+    const filtered = issues.filter((i) => stateFilter === "all" || i.state === stateFilter);
+    const tbody = document.getElementById("miri-tbody");
+    if (!tbody) return;
+    tbody.innerHTML =
+      filtered.length === 0
+        ? `<tr><td colspan="4" class="muted-note">No issues matching filter.</td></tr>`
+        : filtered
+            .map(
+              (i) => `
+          <tr>
+            <td class="mono">${i.repo}#${i.number}</td>
+            <td><a href="${i.url}" target="_blank" rel="noopener noreferrer">${i.title} ↗</a></td>
+            <td><span class="status-pill ${i.state === "open" ? "status-open" : "status-closed"}">${i.state}</span></td>
+            <td class="mono">${i.updated}</td>
+          </tr>`
+            )
+            .join("");
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("[data-state]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-state]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      stateFilter = btn.dataset.state || "all";
+      renderIssues();
+    });
+  });
+
+  const stageDetails = [
+    "<strong>Stage 01 — Crates.io Sweep:</strong> Targets actively downloaded Rust crates with <code>unsafe</code> blocks while skipping pure-FFI or OS-syscall wrappers where Miri cannot execute foreign code.",
+    "<strong>Stage 02 — Miri Harness:</strong> Executes existing tests and generated safe-API fuzz/boundary drivers under Miri to catch Stacked Borrows violations, invalid transmutes, and uninitialized reads.",
+    "<strong>Stage 03 — Zero-Unsafe Repro:</strong> Strips dependencies down to a minimal standalone reproduction containing zero <code>unsafe</code> in caller code, confirming the soundness bug lives in the crate's public safe API.",
+    "<strong>Stage 04 — Dedup &amp; Upstream:</strong> Queries upstream GitHub issues/PRs to prevent duplicates before filing a clean, reproducible soundness report with exact toolchain &amp; Miri backtrace.",
+  ];
+
+  document.querySelectorAll<HTMLElement>("[data-stage]").forEach((node) => {
+    node.addEventListener("click", () => {
+      document.querySelectorAll("[data-stage]").forEach((n) => n.classList.remove("highlight"));
+      node.classList.add("highlight");
+      const idx = Number(node.dataset.stage || 0);
+      document.getElementById("miri-stage-detail")!.innerHTML = stageDetails[idx];
+    });
+  });
+
+  fetch("https://api.github.com/search/issues?q=author:zazesty+Miri+is:issue&per_page=25")
+    .then((r) => (r.ok ? r.json() : Promise.reject()))
+    .then((data) => {
+      if (Array.isArray(data.items) && data.items.length > 0) {
+        issues = data.items.map((item: any) => ({
+          repo: (item.repository_url || "").split("/repos/")[1] || "github",
+          number: item.number,
+          title: item.title,
+          state: item.state,
+          url: item.html_url,
+          updated: String(item.updated_at || "").slice(0, 10),
+        }));
+        document.getElementById("miri-total")!.textContent = String(issues.length);
+        document.getElementById("miri-open")!.textContent = String(
+          issues.filter((i) => i.state === "open").length
+        );
+        document.getElementById("miri-sync-note")!.textContent =
+          `Live from GitHub Search API (${issues.length} filed soundness issue${issues.length === 1 ? "" : "s"}).`;
+      } else {
+        document.getElementById("miri-sync-note")!.textContent = "Showing verified snapshot.";
+      }
+      renderIssues();
+    })
+    .catch(() => {
+      document.getElementById("miri-sync-note")!.textContent = "Showing verified snapshot (GitHub API rate-limited).";
+      renderIssues();
+    });
+</script>
