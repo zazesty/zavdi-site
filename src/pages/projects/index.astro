@@ -38,7 +38,7 @@ import { showcaseProjects, secondaryProjects, site } from "../../data/site";
                   </div>
                 </div>
                 <div class="kpi-metric">
-                  <span class="kpi-value">{project.fallbackKpi.primary}</span>
+                  <span class="kpi-value" id={`${project.kpiId}-val`}>{project.fallbackKpi.primary}</span>
                   <span class="kpi-label">{project.fallbackKpi.label}</span>
                 </div>
                 <p class="kpi-sub">{project.fallbackKpi.secondary}</p>
@@ -97,6 +97,18 @@ import { showcaseProjects, secondaryProjects, site } from "../../data/site";
       </div>
     </section>
   </main>
+
+  <script>
+    fetch("https://api.github.com/search/issues?q=author:zazesty+Miri+is:issue")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && typeof data.total_count === "number" && data.total_count > 0) {
+          const el = document.getElementById("kpi-miri-val");
+          if (el) el.textContent = String(data.total_count);
+        }
+      })
+      .catch(() => {});
+  </script>
 
   <SiteFooter />
 </Base>

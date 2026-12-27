@@ -92,9 +92,9 @@ export const showcaseProjects: ShowcaseProject[] = [
     tags: ["Rust", "Miri", "Soundness", "Static & Dynamic Analysis"],
     kpiId: "kpi-miri",
     fallbackKpi: {
-      primary: "1+",
+      primary: "11",
       label: "upstream UB issues filed",
-      secondary: "wasm-bindgen#5571 · live scan",
+      secondary: "icu4x, tantivy, rusty_v8, wasm-bindgen & more",
     },
   },
   {
